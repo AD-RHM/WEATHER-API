@@ -5,6 +5,8 @@ const cityResult = document.getElementById("city");
 const tempResult = document.getElementById("temp");
 const humidityResult = document.getElementById("Humidity");
 const descResult = document.getElementById("desc");
+const itemResult = document.getElementById("item"); 
+
 
 async function getData(city) {
     const apiURL = `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${api_key}`;
@@ -15,11 +17,11 @@ async function getData(city) {
     return await response.json();
 }
 
-function getInput(){
+async function getInput(){
     const cityValue = input.value;
     if (cityValue) {
         try {
-                const retrieveData = getData(cityValue);
+                const retrieveData = await getData(cityValue);
                 displayData(retrieveData);
     } catch (error) {
         return new Error(error);
@@ -30,18 +32,20 @@ function getInput(){
 }
 
 function displayData(retrieveData){
+
     const {
         name : city,
         main : {temp,humidity},
         weather : [{id,description}]
     } = retrieveData;
+    
     cityResult.textContent = city;
-};
+    tempResult.textContent = (temp - 273.15).toFixed(1) + "C";
+    descResult.textContent = description;
+    humidityResult.textContent = "Humidity: " + humidity + "%";
+    itemResult.textContent = getWeatherEmojy(id);
+}
 
-function getCityData(){};
-function getTempData(){};
-function getDescriptionData(){};
-function getItemData(){};
 
 function errorHandaling(error){
     const errorDisplay = document.createElement("p");
@@ -49,4 +53,31 @@ function errorHandaling(error){
     errorDisplay.classList.add("errorDisplay");
     weatherDataContainer.appendChild(errorDisplay);
 };
+
+function getWeatherEmojy(id) {
+    switch (true) {
+        case (id >= 200 && id <= 232 ):
+            return "🌩️";
+        case (id >= 300 && id <= 321 ):
+            itemResult.textContent = "🌧️";
+
+        case (id >= 500 && id <= 531 ):
+           return "🌦️​";
+
+        case (id >= 600 && id <= 622 ):
+            return "❄️​";
+
+        case (id >= 701 && id <= 781 ):
+            return "🌫️​";
+        case (id === 800 ):
+            return "☀️";
+        case (id === 801 ):
+            return "​🌤️​";
+        case (id >= 802 && id <= 803 ):
+            return "☁️";
+        default:
+            return "❓​";
+
+    }
+}
 
